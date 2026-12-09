@@ -11,6 +11,7 @@ pub mod duplicates;
 pub mod empty;
 pub mod game;
 pub mod menu;
+pub mod optimize;
 pub mod perf;
 pub mod scan;
 pub mod protect;

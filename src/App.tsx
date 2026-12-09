@@ -12,12 +12,17 @@ import { Software } from "./pages/Software";
 import { Performance } from "./pages/Performance";
 import { Protection } from "./pages/Protection";
 import { Care } from "./pages/Care";
+import { Optimize } from "./pages/Optimize";
+import { Technician, type WelcomeMemo } from "./pages/Technician";
+import { Welcome } from "./ui/Welcome";
+import { memoGet } from "./core/api";
 import { Sound } from "./core/sound";
 
-export type Page = "home" | "clean" | "storage" | "software" | "speed" | "protect" | "care" | "settings";
+export type Page = "home" | "optimize" | "clean" | "storage" | "software" | "speed" | "protect" | "care" | "settings" | "tech";
 
 const NAV: readonly { id: Page; icon: IconName; label: string; soon?: boolean }[] = [
   { id: "home", icon: "home", label: N_("Home") },
+  { id: "optimize", icon: "rocket", label: N_("Optimize") },
   { id: "clean", icon: "clean", label: N_("Clean") },
   { id: "storage", icon: "storage", label: N_("Storage") },
   { id: "software", icon: "software", label: N_("Software") },
@@ -29,7 +34,22 @@ const NAV: readonly { id: Page; icon: IconName; label: string; soon?: boolean }[
 export function App() {
   const [page, setPage] = useState<Page>("home");
   const [, relabel] = useState(0);
+  const [welcome, setWelcome] = useState<WelcomeMemo | null>(null);
+  const [fresh, setFresh] = useState(0);
   useEffect(() => onLanguageChange(() => relabel((n) => n + 1)), []);
+  useEffect(() => {
+    void memoGet<WelcomeMemo>("bienvenida").then((m) => m?.pending && setWelcome(m));
+    // The technician mode isn't in the side bar: Ctrl+Shift+T opens it.
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        setPage("tech");
+        Sound.play("open");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
 
   const go = (p: Page) => {
     if (p !== page) Sound.play("blip");
@@ -61,16 +81,28 @@ export function App() {
         <span class="rail-gap" />
         {item({ id: "settings", icon: "settings", label: N_("Settings") })}
       </nav>
-      <main class="page" key={page}>
+      <main class="page" key={`${page}-${fresh}`}>
         {page === "home" && <Home go={go} />}
+        {page === "optimize" && <Optimize />}
+        {page === "tech" && <Technician leave={() => go("home")} />}
         {page === "clean" && <Clean />}
         {page === "storage" && <Storage />}
         {page === "software" && <Software />}
         {page === "speed" && <Performance />}
-        {page === "settings" && <Settings />}
+        {page === "settings" && <Settings go={go} />}
         {page === "protect" && <Protection />}
         {page === "care" && <Care />}
       </main>
+      {welcome && (
+        <Welcome
+          memo={welcome}
+          onDone={() => {
+            setWelcome(null);
+            setPage("home");
+            setFresh((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

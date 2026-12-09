@@ -1399,6 +1399,99 @@ fn set_routine(data: &std::path::Path, routine: tools::care::Routine) -> Result<
     Ok(())
 }
 
+// ── Optimizar, el modo técnico y la bienvenida ────────────────────────────
+
+#[tauri::command]
+async fn pc_info() -> tools::optimize::PcInfo {
+    tauri::async_runtime::spawn_blocking(tools::optimize::pc_info).await.unwrap_or_default()
+}
+
+#[tauri::command]
+async fn power_get() -> tools::optimize::Power {
+    tauri::async_runtime::spawn_blocking(|| tools::optimize::power(tools::optimize::is_laptop())).await.unwrap_or_default()
+}
+
+#[tauri::command]
+fn power_set(dirs: tauri::State<Dirs>, guid: String) -> Result<(), String> {
+    tools::optimize::set_power(&guid)?;
+    act(&dirs.data, "power", tools::optimize::plan_name(&guid), 0, 1);
+    Ok(())
+}
+
+#[tauri::command]
+fn visuals_get() -> tools::optimize::Visuals {
+    tools::optimize::visuals()
+}
+
+#[tauri::command]
+fn visuals_set(dirs: tauri::State<Dirs>, visuals: tools::optimize::Visuals) -> Result<(), String> {
+    tools::optimize::set_visuals(visuals)?;
+    act(&dirs.data, "visuals", if visuals.animations { "on" } else { "off" }, 0, 1);
+    Ok(())
+}
+
+#[tauri::command]
+fn autostart_get() -> bool {
+    tools::optimize::autostart()
+}
+
+#[tauri::command]
+fn autostart_set(on: bool) -> Result<(), String> {
+    tools::optimize::set_autostart(on)
+}
+
+/// What the page keeps between runs (the optimization's undo, the welcome, the technician's session).
+#[tauri::command]
+fn memo_get(dirs: tauri::State<Dirs>, name: String) -> serde_json::Value {
+    match tools::optimize::memo_file(&name) {
+        Some(f) => store::load_json::<Option<serde_json::Value>>(&dirs.data, f).unwrap_or(serde_json::Value::Null),
+        None => serde_json::Value::Null,
+    }
+}
+
+#[tauri::command]
+fn memo_set(dirs: tauri::State<Dirs>, name: String, value: serde_json::Value) -> Result<(), String> {
+    let f = tools::optimize::memo_file(&name).ok_or("name")?;
+    store::save_json(&dirs.data, f, &value);
+    Ok(())
+}
+
+/// Hands the PC over: the welcome waits for the next sign-in (or the next time the app opens).
+#[tauri::command]
+fn handover(dirs: tauri::State<Dirs>, on: bool) -> Result<(), String> {
+    tools::optimize::welcome_next_signin(on)?;
+    if on {
+        act(&dirs.data, "handover", "", 0, 1);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn pc_shutdown() -> bool {
+    tools::optimize::shutdown()
+}
+
+/// Saves the maintenance report in Documents\Tokkip and opens it.
+#[tauri::command]
+fn report_save(dirs: tauri::State<Dirs>, html: String, stamp: String) -> Result<String, String> {
+    let dir = tools::optimize::reports_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(tools::optimize::report_name(&stamp));
+    std::fs::write(&path, html).map_err(|e| e.to_string())?;
+    act(&dirs.data, "report", &path.display().to_string(), 0, 1);
+    report_open(path.display().to_string());
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+fn report_open(path: String) {
+    let p = std::path::PathBuf::from(&path);
+    if p.starts_with(tools::optimize::reports_dir()) && p.extension().is_some_and(|e| e == "html") {
+        #[cfg(windows)]
+        let _ = platform::run_hidden("explorer.exe", &[&path]);
+    }
+}
+
 // ── La versión anterior ───────────────────────────────────────────────────
 
 #[derive(serde::Serialize)]
@@ -1573,6 +1666,19 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            pc_info,
+            power_get,
+            power_set,
+            visuals_get,
+            visuals_set,
+            autostart_get,
+            autostart_set,
+            memo_get,
+            memo_set,
+            handover,
+            pc_shutdown,
+            report_save,
+            report_open,
             health,
             cleaner_scan,
             cleaner_clean,

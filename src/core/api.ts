@@ -1192,3 +1192,116 @@ export async function routineSet(routine: Routine): Promise<void> {
   }
   await invoke("routine_set", { routine });
 }
+
+// ── Optimizar, el modo técnico y la bienvenida ─────────────────────────────
+
+export interface PcInfo {
+  name: string;
+  os: string;
+  cpu: string;
+  cores: number;
+  ram: number;
+  laptop: boolean;
+}
+export async function pcInfo(): Promise<PcInfo> {
+  if (!inApp) return { name: "OFICINA-01", os: "Windows 11 Home 24H2", cpu: "Intel Core i3-1115G4", cores: 4, ram: 8 * GB, laptop: true };
+  return invoke<PcInfo>("pc_info");
+}
+
+export interface Power {
+  current: string;
+  name: "balanced" | "high" | "saver" | "custom";
+  available: string[];
+  laptop: boolean;
+  suggest: string | null;
+}
+let demoPower = "a1841308-3541-4fab-bc81-f71556f20b4a";
+export async function powerGet(): Promise<Power> {
+  if (!inApp) {
+    const names: Record<string, Power["name"]> = {
+      "381b4222-f694-41f0-9685-ff5bb260df2e": "balanced", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c": "high", "a1841308-3541-4fab-bc81-f71556f20b4a": "saver",
+    };
+    const target = "381b4222-f694-41f0-9685-ff5bb260df2e";
+    return { current: demoPower, name: names[demoPower] ?? "custom", available: Object.keys(names), laptop: true, suggest: demoPower === target ? null : target };
+  }
+  return invoke<Power>("power_get");
+}
+export async function powerSet(guid: string): Promise<void> {
+  if (!inApp) {
+    demoPower = guid;
+    return;
+  }
+  await invoke("power_set", { guid });
+}
+
+export interface Visuals {
+  animations: boolean;
+  transparency: boolean;
+}
+let demoVisuals: Visuals = { animations: true, transparency: true };
+export async function visualsGet(): Promise<Visuals> {
+  return inApp ? invoke<Visuals>("visuals_get") : demoVisuals;
+}
+export async function visualsSet(visuals: Visuals): Promise<void> {
+  if (!inApp) {
+    demoVisuals = visuals;
+    return;
+  }
+  await invoke("visuals_set", { visuals });
+}
+
+let demoAutostart = false;
+export async function autostartGet(): Promise<boolean> {
+  return inApp ? invoke<boolean>("autostart_get") : demoAutostart;
+}
+export async function autostartSet(on: boolean): Promise<void> {
+  if (!inApp) {
+    demoAutostart = on;
+    return;
+  }
+  await invoke("autostart_set", { on });
+}
+
+export type MemoName = "optimizacion" | "bienvenida" | "tecnico";
+export async function memoGet<T>(name: MemoName): Promise<T | null> {
+  if (!inApp) {
+    try {
+      const v = localStorage.getItem(`demo.${name}`);
+      return v ? (JSON.parse(v) as T) : null;
+    } catch {
+      return null;
+    }
+  }
+  return invoke<T | null>("memo_get", { name });
+}
+export async function memoSet(name: MemoName, value: unknown): Promise<void> {
+  if (!inApp) {
+    try {
+      localStorage.setItem(`demo.${name}`, JSON.stringify(value));
+    } catch {
+      /* not kept */
+    }
+    return;
+  }
+  await invoke("memo_set", { name, value });
+}
+
+/** The welcome waits for the next sign-in (on) or not (off). */
+export async function handover(on: boolean): Promise<void> {
+  if (inApp) await invoke("handover", { on });
+}
+export async function pcShutdown(): Promise<boolean> {
+  return inApp ? invoke<boolean>("pc_shutdown") : false;
+}
+/** Saves the report in Documents\Tokkip, opens it, and says where it went. */
+export async function reportSave(html: string, stamp: string): Promise<string> {
+  if (!inApp) {
+    const w = window.open("", "_blank");
+    w?.document.write(html);
+    return `Documentos\\Tokkip\\Tokkip-reporte-${stamp}.html`;
+  }
+  return invoke<string>("report_save", { html, stamp });
+}
+export async function reportOpen(path: string): Promise<void> {
+  if (inApp) await invoke("report_open", { path });
+}

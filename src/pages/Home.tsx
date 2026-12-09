@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
-  activityList, defenderStatus, health, perfSample, privacyList, restorePoints, startupList, updatesList,
+  activityList, defenderStatus, health, memoGet, perfSample, privacyList, restorePoints, startupList, updatesList,
   type Done, type Health, type Reason, type Sample,
 } from "../core/api";
 import { ago, bytes } from "../core/format";
@@ -18,13 +18,16 @@ import { Icon } from "../ui/Icon";
 import { Tokkip } from "../ui/Tokkip";
 import type { Page } from "../App";
 import type { TokkipMotion } from "../tokkip/motion";
+import type { WelcomeMemo } from "./Technician";
 
 let greeted = false;
 
 export function Home({ go }: { go: (p: Page) => void }) {
   const [h, setH] = useState<Health | null>(null);
+  const [name, setName] = useState("");
   useEffect(() => {
     void health().then(setH);
+    void memoGet<WelcomeMemo>("bienvenida").then((m) => setName(m && !m.pending ? m.client : ""));
   }, []);
 
   const ready = (e: TokkipMotion) => {
@@ -40,13 +43,17 @@ export function Home({ go }: { go: (p: Page) => void }) {
         <div class="hero-text">
           {h ? (
             <>
-              <p class="eyebrow">{t("Your PC's health")}</p>
+              <p class="eyebrow">{name ? t("Hi, {name}", { name }) + " · " + t("Your PC's health") : t("Your PC's health")}</p>
               <h1 class="display">{moodTitle(h.mood)}</h1>
               <p class="lead">{summary(h)}</p>
               <div class="actions">
                 <button class="btn filled" onClick={() => go("clean")}>
                   <Icon name="sweep" size={20} />
                   {t("Clean now")}
+                </button>
+                <button class="btn tonal" onClick={() => go("optimize")}>
+                  <Icon name="rocket" size={20} />
+                  {t("Optimize")}
                 </button>
               </div>
             </>

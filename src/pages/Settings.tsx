@@ -1,6 +1,8 @@
 // Preferencias: look (theme, colour), Tokkip, language, sounds, and about.
 
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
+import { autostartGet, autostartSet } from "../core/api";
+import type { Page } from "../App";
 import { loadTheme, saveTheme, SEEDS, type ThemeMode } from "../core/theme";
 import { loadLook, saveLook, type Species } from "../tokkip/tokkip";
 import { LANGUAGES, language, N_, setLanguage, t } from "../i18n/i18n";
@@ -24,7 +26,9 @@ const SPECIES: readonly { id: Species; label: string }[] = [
 
 declare const __APP_VERSION__: string;
 
-export function Settings() {
+export function Settings({ go }: { go: (p: Page) => void }) {
+  const [autostart, setAutostart] = useState(false);
+  useEffect(() => void autostartGet().then(setAutostart), []);
   const [theme, setTheme] = useState(loadTheme());
   const [look, setLook] = useState(loadLook());
   const [sound, setSound] = useState(Sound.enabled);
@@ -132,6 +136,39 @@ export function Settings() {
         </div>
       </section>
 
+      <section class="card setting">
+        <h2>
+          <Icon name="power" /> {t("When the PC starts")}
+        </h2>
+        <label class="switch-row">
+          <span>{t("Open Tokkip when the PC starts")}</span>
+          <input
+            type="checkbox"
+            class="switch"
+            checked={autostart}
+            onChange={async () => {
+              const on = !autostart;
+              setAutostart(on);
+              await autostartSet(on).catch(() => setAutostart(!on));
+              Sound.play("tick");
+            }}
+          />
+        </label>
+      </section>
+
+      <section class="card setting">
+        <h2>
+          <Icon name="engineering" /> {t("Technician mode")}
+        </h2>
+        <p class="hint">{t("For whoever gives this PC its maintenance: step by step, with a report and the handover. Also with Ctrl+Shift+T.")}</p>
+        <div class="actions">
+          <button class="btn tonal" onClick={() => go("tech")}>
+            <Icon name="engineering" size={20} />
+            {t("Open the technician mode")}
+          </button>
+        </div>
+      </section>
+
       <section class="card setting about">
         <h2>
           <Icon name="info" /> {t("About")}
@@ -140,6 +177,7 @@ export function Settings() {
           <b>Tokkip Healthy PC</b> {__APP_VERSION__}
         </p>
         <p>{t("Made by Andy (LoperStack). Everything stays on your PC: no account, no cloud, no telemetry.")}</p>
+        <p class="hint">{t("Maintenance")}: LoperStack</p>
         <p class="hint">{t("MIT License. Some tools follow Kudu (MIT, Advent Development). Icons: Material Symbols (Apache 2.0). YARA engine: boreal (MIT or Apache 2.0). Fonts: Roboto Flex and Fredoka (SIL OFL).")}</p>
       </section>
     </>

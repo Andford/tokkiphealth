@@ -99,3 +99,18 @@ Cada fase termina con una versión instalable.
 - [x] Limpieza semanal (Programador de tareas de Windows).
 - [x] Aviso a Tokkip PC (`%APPDATA%\Tokkip\shared\healthy-pc.json`).
 - [x] Pasar los ajustes de la versión anterior y reemplazarla (un botón en Inicio y Ajustes: trae tema, idioma, limpieza programada, modo juego y lo liberado; desinstala la anterior, su tarea y su entrada de inicio).
+
+### Fase 7 — Para las PCs de los clientes (1.1)
+- [x] Optimizar: revisa programas de inicio, plan de energía, efectos visuales,
+      servicios seguros, limpieza y disco; tú eliges, y todo (menos la limpieza)
+      se deshace con un botón (`src/core/optimize.ts`, `tools/optimize.rs`).
+- [x] Modo técnico (Preferencias o Ctrl+Shift+T): mantenimiento paso a paso,
+      foto antes y después, notas y reporte HTML en Documentos\Tokkip para
+      imprimir o guardar como PDF. La sesión se guarda si se reabre como
+      administrador.
+- [x] Entregar a la clienta: Tokkip se presenta la próxima vez que prenda la
+      PC (RunOnce): qué hace, la limpieza semanal y si abre al prender.
+      "Mantenimiento: LoperStack", discreto.
+- [x] Animaciones: entradas escalonadas con resorte, tarjetas que se levantan,
+      pasos con su estado animado; respeta "reducir movimiento" de Windows.
+
