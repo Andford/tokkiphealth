@@ -52,13 +52,6 @@ pub struct Visuals {
     pub transparency: bool,
 }
 
-/// Lighter effects help only a modest PC: little memory or few cores.
-pub fn suggest_visuals(ram_gb: f64, cores: usize, now: Visuals) -> Option<Visuals> {
-    let modest = ram_gb < 7.5 || cores <= 4;
-    let light = Visuals { animations: false, transparency: false };
-    (modest && now != light).then_some(light)
-}
-
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Power {
@@ -288,14 +281,6 @@ mod tests {
         assert_eq!(suggest_plan(false, &only, SAVER), Some(BALANCED), "no high performance: balanced");
         assert_eq!(suggest_plan(true, &both, HIGH), Some(BALANCED), "a laptop keeps its battery");
         assert_eq!(suggest_plan(true, &both, BALANCED), None);
-    }
-
-    #[test]
-    fn lighter_effects_only_for_a_modest_pc() {
-        let full = Visuals { animations: true, transparency: true };
-        assert_eq!(suggest_visuals(4.0, 4, full), Some(Visuals::default()));
-        assert_eq!(suggest_visuals(16.0, 8, full), None);
-        assert_eq!(suggest_visuals(6.0, 8, Visuals::default()), None, "already light");
     }
 
     #[test]

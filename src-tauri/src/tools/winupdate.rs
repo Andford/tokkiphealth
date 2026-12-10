@@ -21,6 +21,7 @@ pub struct WinVersion {
 }
 
 /// Windows 11 starts at build 22000.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn windows_of(build: u32) -> u8 {
     if build >= 22000 {
         11
@@ -30,6 +31,7 @@ pub fn windows_of(build: u32) -> u8 {
 }
 
 /// "Windows 10 Pro" → "Windows 11 Pro" when the build says it's 11.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn fix_name(name: &str, windows: u8) -> String {
     if windows == 11 {
         name.replacen("Windows 10", "Windows 11", 1)
