@@ -925,5 +925,21 @@
   "Back": "Atrás",
   "Nice to meet you": "Mucho gusto",
   "Next": "Siguiente",
-  "Let's go": "¡Vamos!"
+  "Let's go": "¡Vamos!",
+  "Windows Update": "Windows Update",
+  "Windows' own updates: security, and the speed improvements Microsoft ships every month.": "Las actualizaciones de Windows: seguridad y las mejoras de velocidad que Microsoft manda cada mes.",
+  "Windows was up to date": "Windows estaba al día",
+  "Version": "Versión",
+  "Security updates": "Actualizaciones de seguridad",
+  "Until {date}": "Hasta el {date}",
+  "Yes": "Sí",
+  "Only with ESU": "Solo con ESU",
+  "No": "No",
+  "{n} Windows update installed": "{n} actualización de Windows instalada",
+  "{n} Windows updates installed": "{n} actualizaciones de Windows instaladas",
+  "Your {name} stops getting security updates on {date}. Move it to {latest} before then, from Windows Update.": "Tu {name} deja de recibir actualizaciones de seguridad el {date}. Actualízalo a {latest} antes, desde Windows Update.",
+  "Your {name} no longer gets security updates. Move it to Windows 11 {latest} from Windows Update.": "Tu {name} ya no recibe actualizaciones de seguridad. Actualízalo a Windows 11 {latest} desde Windows Update.",
+  "Windows 10 only gets security updates if it's enrolled in Extended Security Updates (ESU), until {date}. Check in Windows Update that it is, or move to Windows 11 if the PC can.": "Windows 10 solo recibe actualizaciones de seguridad si está inscrito en las Actualizaciones de Seguridad Extendidas (ESU), hasta el {date}. Revisa en Windows Update que lo esté, o pásate a Windows 11 si la PC puede.",
+  "Open Windows Update": "Abrir Windows Update",
+  "Your {name} stopped getting security updates on {date}. Move it to {latest} from Windows Update.": "Tu {name} ya no recibe actualizaciones de seguridad desde el {date}. Actualízalo a {latest} desde Windows Update."
 }

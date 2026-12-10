@@ -96,6 +96,11 @@ pub fn valid_id(id: &str) -> bool {
 
 /// Downloads and installs the chosen updates; prints "RESULT|ok|failed|reboot".
 pub fn install_script(ids: &[String]) -> Option<String> {
+    install_script_for(ids, "Type='Driver'")
+}
+
+/// The same, for any kind of update Windows Update has (`kind` is part of its search, fixed by the caller).
+pub fn install_script_for(ids: &[String], kind: &str) -> Option<String> {
     if ids.is_empty() || !ids.iter().all(|i| valid_id(i)) {
         return None;
     }
@@ -105,7 +110,7 @@ pub fn install_script(ids: &[String]) -> Option<String> {
 $ErrorActionPreference = 'Stop'
 $ids = @({list})
 $session = New-Object -ComObject Microsoft.Update.Session
-$result = $session.CreateUpdateSearcher().Search("IsInstalled=0 AND Type='Driver'")
+$result = $session.CreateUpdateSearcher().Search("IsInstalled=0 AND {kind}")
 $todo = New-Object -ComObject Microsoft.Update.UpdateColl
 foreach ($u in $result.Updates) {{ if ($ids -contains $u.Identity.UpdateID) {{ $u.AcceptEula(); $todo.Add($u) | Out-Null }} }}
 if ($todo.Count -eq 0) {{ 'RESULT|0|0|False'; return }}

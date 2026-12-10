@@ -19,6 +19,7 @@ import { Tokkip } from "../ui/Tokkip";
 import type { Page } from "../App";
 import type { TokkipMotion } from "../tokkip/motion";
 import type { WelcomeMemo } from "./Technician";
+import { WindowsBanner } from "../ui/WindowsBanner";
 
 let greeted = false;
 
@@ -65,6 +66,7 @@ export function Home({ go }: { go: (p: Page) => void }) {
       </section>
 
       <OldVersion />
+      <WindowsBanner />
 
       {h && (
         <section class="grid">

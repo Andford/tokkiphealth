@@ -187,9 +187,12 @@ pub fn set_visuals(_v: Visuals) -> Result<(), String> {
     Err("windows".into())
 }
 
+#[cfg_attr(not(windows), allow(dead_code))]
 const RUN_NAME: &str = "TokkipHealthyPC";
+#[cfg_attr(not(windows), allow(dead_code))]
 const WELCOME_NAME: &str = "TokkipHealthyPCBienvenida";
 
+#[cfg_attr(not(windows), allow(dead_code))]
 fn exe() -> String {
     std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default()
 }

@@ -4,7 +4,7 @@
 // Ctrl+Shift+T; the client doesn't see it in the side bar.
 
 import { useEffect, useState } from "preact/hooks";
-import { handover, health, memoSet, pcInfo, pcShutdown, reportSave } from "../core/api";
+import { handover, health, memoSet, pcInfo, pcShutdown, reportSave, windowsVersion } from "../core/api";
 import {
   STEPS, loadSession, newSession, nextVisit, reportHtml, runStep, saveSession, snapshot, stamp,
   type Session, type StepId, type Status,
@@ -15,6 +15,7 @@ import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icons";
 import { Tokkip } from "../ui/Tokkip";
 import { AdminBanner } from "../ui/AdminBanner";
+import { WindowsBanner } from "../ui/WindowsBanner";
 import { Sound } from "../core/sound";
 
 export interface WelcomeMemo {
@@ -74,7 +75,7 @@ export function Technician({ leave }: { leave: () => void }) {
       Sound.play(r.status === "failed" ? "error" : "tick");
     }
     setRunning(null);
-    cur = { ...cur, after: await snapshot(), finished: Date.now() };
+    cur = { ...cur, after: await snapshot(), windows: await windowsVersion().catch(() => null), finished: Date.now() };
     update(cur);
     Sound.play("finish");
   };
@@ -145,6 +146,7 @@ export function Technician({ leave }: { leave: () => void }) {
         </button>
       </section>
 
+      <WindowsBanner />
       {!elevated && !finished && <AdminBanner text={t("For the full maintenance (restore point, services, repairs) open me as administrator. Your session is kept.")} />}
 
       {!started && (

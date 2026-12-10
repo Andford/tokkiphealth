@@ -1492,6 +1492,42 @@ fn report_open(path: String) {
     }
 }
 
+// ── Windows: su versión y sus propias actualizaciones ─────────────────────
+
+#[tauri::command]
+fn windows_version() -> tools::winupdate::WinVersion {
+    tools::winupdate::version()
+}
+
+#[tauri::command]
+async fn windows_updates() -> Result<Vec<tools::winupdate::WinUpdate>, String> {
+    blocking(|| platform::powershell(tools::winupdate::SCAN).map(|out| tools::winupdate::parse_scan(&out)).ok_or_else(|| "scan".to_string()))
+        .await?
+}
+
+/// Installs Windows' own pending updates (administrator).
+#[tauri::command]
+async fn windows_updates_install(dirs: tauri::State<'_, Dirs>, ids: Vec<String>) -> Result<tools::drivers::Installed, String> {
+    if !platform::is_elevated() {
+        return Err("admin".into());
+    }
+    let script = tools::winupdate::install_script(&ids).ok_or("ids")?;
+    let data = dirs.data.clone();
+    blocking(move || {
+        let result = platform::powershell(&script).and_then(|out| tools::drivers::parse_install(&out)).ok_or("install")?;
+        act(&data, "windowsUpdate", "", 0, u64::from(result.installed));
+        Ok(result)
+    })
+    .await?
+}
+
+/// Opens Settings › Windows Update.
+#[tauri::command]
+fn windows_update_open() {
+    #[cfg(windows)]
+    let _ = platform::run_hidden("explorer.exe", &["ms-settings:windowsupdate"]);
+}
+
 // ── La versión anterior ───────────────────────────────────────────────────
 
 #[derive(serde::Serialize)]
@@ -1667,6 +1703,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             pc_info,
+            windows_version,
+            windows_updates,
+            windows_updates_install,
+            windows_update_open,
             power_get,
             power_set,
             visuals_get,

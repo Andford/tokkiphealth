@@ -1305,3 +1305,41 @@ export async function reportSave(html: string, stamp: string): Promise<string> {
 export async function reportOpen(path: string): Promise<void> {
   if (inApp) await invoke("report_open", { path });
 }
+
+// ── Windows: su versión y sus actualizaciones ──────────────────────────────
+
+export interface WinVersion {
+  windows: number;
+  version: string;
+  build: number;
+  ubr: number;
+  edition: string;
+  name: string;
+}
+export async function windowsVersion(): Promise<WinVersion> {
+  if (!inApp) return { windows: 11, version: "24H2", build: 26100, ubr: 6899, edition: "Core", name: "Windows 11 Home" };
+  return invoke<WinVersion>("windows_version");
+}
+export interface WinUpdate {
+  id: string;
+  title: string;
+  kb: string;
+  size: number;
+}
+export async function windowsUpdates(): Promise<WinUpdate[]> {
+  if (!inApp) {
+    await wait(900);
+    return [{ id: "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0", title: "2026-12 Cumulative Update for Windows 11", kb: "KB5130120", size: 780 * MB }];
+  }
+  return invoke<WinUpdate[]>("windows_updates");
+}
+export async function windowsUpdatesInstall(ids: string[]): Promise<{ installed: number; failed: number; reboot: boolean }> {
+  if (!inApp) {
+    await wait(1500);
+    return { installed: ids.length, failed: 0, reboot: true };
+  }
+  return invoke("windows_updates_install", { ids });
+}
+export async function windowsUpdateOpen(): Promise<void> {
+  if (inApp) await invoke("windows_update_open");
+}

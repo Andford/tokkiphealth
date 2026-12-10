@@ -6,14 +6,15 @@
 
 import {
   clean, defenderRun, defenderStatus, driversInstall, driversScan, health, memoGet, memoSet, registryFix, registryScan, repairRun,
-  restorePointCreate, scan, startupList, updateRun, updatesList,
-  type PcInfo,
+  restorePointCreate, scan, startupList, updateRun, updatesList, windowsUpdates, windowsUpdatesInstall,
+  type PcInfo, type WinVersion,
 } from "./api";
+import { longDate, support, supportText } from "./winver";
 import { apply, autoClean, proposals, review, type Area } from "./optimize";
 import { bytes } from "./format";
 import { language, N_, t, tn } from "../i18n/i18n";
 
-export type StepId = "restore" | "clean" | "optimize" | "protect" | "updates" | "drivers" | "registry" | "repair";
+export type StepId = "restore" | "windows" | "clean" | "optimize" | "protect" | "updates" | "drivers" | "registry" | "repair";
 export type Status = "waiting" | "running" | "done" | "failed" | "skipped";
 
 export interface StepInfo {
@@ -28,6 +29,7 @@ export interface StepInfo {
 
 export const STEPS: readonly StepInfo[] = [
   { id: "restore", title: N_("Restore point"), about: N_("A way back for Windows before touching anything."), on: true },
+  { id: "windows", title: N_("Windows Update"), about: N_("Windows' own updates: security, and the speed improvements Microsoft ships every month."), on: true, long: true },
   { id: "clean", title: N_("Clean"), about: N_("Temporary files and caches (not the Recycle Bin)."), on: true },
   { id: "optimize", title: N_("Optimize"), about: N_("Startup programs, power plan, effects, services and the disk."), on: true },
   { id: "protect", title: N_("Antivirus"), about: N_("Updates Windows Defender and runs a quick scan."), on: true, long: true },
@@ -57,6 +59,8 @@ export interface Session {
   client: string;
   notes: string;
   info: PcInfo | null;
+  /** Which Windows, read at the end (Windows Update may have moved it on). */
+  windows?: WinVersion | null;
   before: Snapshot | null;
   after: Snapshot | null;
   chosen: StepId[];
@@ -94,6 +98,16 @@ export async function runStep(id: StepId, freed: (n: number) => void): Promise<S
     switch (id) {
       case "restore":
         return (await restorePointCreate()) ? ok(t("Restore point created")) : failed(t("Windows didn't create it (it allows one a day)"));
+      case "windows": {
+        const list = await windowsUpdates();
+        if (list.length === 0) return ok(t("Windows was up to date"));
+        const d = await windowsUpdatesInstall(list.map((u) => u.id));
+        const kbs = list.map((u) => u.kb).filter(Boolean).slice(0, 4).join(", ");
+        return (d.failed > 0 && d.installed === 0 ? failed : ok)(
+          tn("{n} Windows update installed", "{n} Windows updates installed", d.installed) +
+            (kbs ? ` (${kbs})` : "") + (d.reboot ? " · " + t("needs a restart") : ""),
+        );
+      }
       case "clean": {
         const rep = await clean(autoClean(await scan()).map((r) => r.id));
         freed(rep.freed);
@@ -186,6 +200,14 @@ export function reportHtml(s: Session): string {
     })
     .join("");
   const info = s.info;
+  const win = s.windows;
+  const sup = win ? support(win) : null;
+  const supLine = win ? supportText(win, sup) : null;
+  const winRow = win && win.build
+    ? `<div><span>${esc(t("Version"))}</span>${esc(`${win.version} (${win.build}.${win.ubr})`)}</div><div><span>${esc(t("Security updates"))}</span>${
+        esc(sup?.state === "ok" ? (sup.until ? t("Until {date}", { date: longDate(sup.until) }) : t("Yes")) : sup?.state === "esu" ? t("Only with ESU") : sup?.state === "soon" ? t("Until {date}", { date: longDate(sup.until) }) : t("No"))
+      }</div>`
+    : "";
   return `<!doctype html><html lang="${es ? "es" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(t("Maintenance report"))} · ${esc(info?.name ?? "")}</title>
 <style>
@@ -206,6 +228,7 @@ li div{display:grid}li div span{color:var(--soft)}
 .mark{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok);flex:none;font-weight:700}
 li.failed .mark{background:var(--warn)}li.skipped .mark{background:#aaa}
 .notes{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px 16px}
+.alert{margin:12px 0 0;padding:12px 16px;border-radius:12px;background:#fdecdc;color:#7a3a10}
 .next{margin-top:24px;padding:14px 18px;border:2px solid var(--line);border-radius:14px}
 footer{margin-top:36px;color:var(--soft);font-size:12px;display:flex;justify-content:space-between}
 @media print{.page{padding:0}li,.grid,.notes{break-inside:avoid}}
@@ -213,7 +236,8 @@ footer{margin-top:36px;color:var(--soft);font-size:12px;display:flex;justify-con
 <header><div class="logo">♥</div><div><h1>${esc(t("Maintenance report"))}</h1><p>${esc(day(s.finished || Date.now()))}${s.client ? " · " + esc(s.client) : ""}</p></div></header>
 ${info ? `<h2>${esc(t("The PC"))}</h2><div class="grid">
 <div><span>${esc(t("Name"))}</span>${esc(info.name)}</div><div><span>${esc(t("Windows"))}</span>${esc(info.os)}</div>
-<div><span>${esc(t("Processor"))}</span>${esc(info.cpu)}</div><div><span>${esc(t("Memory"))}</span>${esc(bytes(info.ram))}</div></div>` : ""}
+<div><span>${esc(t("Processor"))}</span>${esc(info.cpu)}</div><div><span>${esc(t("Memory"))}</span>${esc(bytes(info.ram))}</div>${winRow}</div>` : ""}
+${supLine ? `<p class="alert">${esc(supLine)}</p>` : ""}
 ${metrics ? `<h2>${esc(t("Before and after"))}</h2><table><tr><th></th><th>${esc(t("Before"))}</th><th>${esc(t("After"))}</th></tr>${metrics}</table>` : ""}
 ${steps ? `<h2>${esc(t("What was done"))}</h2><ul>${steps}</ul>` : ""}
 ${s.freed > 0 ? `<p>${esc(t("In total, {size} freed.", { size: bytes(s.freed) }))}</p>` : ""}
