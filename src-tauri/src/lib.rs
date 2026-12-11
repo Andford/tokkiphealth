@@ -1430,6 +1430,12 @@ fn visuals_set(dirs: tauri::State<Dirs>, visuals: tools::optimize::Visuals) -> R
     Ok(())
 }
 
+/// Windows' accent colour, for "Windows' colour" in Settings.
+#[tauri::command]
+fn accent_color() -> Option<String> {
+    tools::optimize::accent()
+}
+
 #[tauri::command]
 fn autostart_get() -> bool {
     tools::optimize::autostart()
@@ -1719,6 +1725,7 @@ pub fn run() {
             visuals_get,
             visuals_set,
             autostart_get,
+            accent_color,
             autostart_set,
             memo_get,
             memo_set,

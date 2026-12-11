@@ -151,6 +151,22 @@ mod reg {
     }
 }
 
+/// Windows keeps its accent colour as 0xAABBGGRR: as #RRGGBB.
+pub fn abgr_hex(v: u32) -> String {
+    format!("#{:02X}{:02X}{:02X}", v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF)
+}
+
+/// The accent colour picked in Windows (Settings › Personalization › Colours).
+#[cfg(windows)]
+pub fn accent() -> Option<String> {
+    reg::dword(r"Software\Microsoft\Windows\DWM", "AccentColor").map(abgr_hex)
+}
+
+#[cfg(not(windows))]
+pub fn accent() -> Option<String> {
+    None
+}
+
 #[cfg(windows)]
 pub fn visuals() -> Visuals {
     Visuals {
@@ -281,6 +297,12 @@ mod tests {
         assert_eq!(suggest_plan(false, &only, SAVER), Some(BALANCED), "no high performance: balanced");
         assert_eq!(suggest_plan(true, &both, HIGH), Some(BALANCED), "a laptop keeps its battery");
         assert_eq!(suggest_plan(true, &both, BALANCED), None);
+    }
+
+    #[test]
+    fn accent_from_windows_order() {
+        assert_eq!(abgr_hex(0xFFD77800), "#0078D7", "Windows' default blue");
+        assert_eq!(abgr_hex(0x00112233), "#332211");
     }
 
     #[test]

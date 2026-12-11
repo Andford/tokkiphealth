@@ -1370,3 +1370,8 @@ export async function temps(): Promise<Temps> {
   }
   return invoke<Temps>("temps");
 }
+
+/** Windows' accent colour (#RRGGBB), or null outside Windows. */
+export async function accentColor(): Promise<string | null> {
+  return inApp ? invoke<string | null>("accent_color") : "#0078D7";
+}

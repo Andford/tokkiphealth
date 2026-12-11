@@ -1,9 +1,10 @@
 // Preferencias: look (theme, colour), Tokkip, language, sounds, and about.
 
 import { useEffect, useState } from "preact/hooks";
-import { autostartGet, autostartSet } from "../core/api";
+import { accentColor, autostartGet, autostartSet } from "../core/api";
 import type { Page } from "../App";
 import { loadTheme, saveTheme, SEEDS, type ThemeMode } from "../core/theme";
+import { followsWindows, followWindows } from "../core/winaccent";
 import { loadLook, saveLook, type Species } from "../tokkip/tokkip";
 import { LANGUAGES, language, N_, setLanguage, t } from "../i18n/i18n";
 import { Sound } from "../core/sound";
@@ -30,6 +31,9 @@ export function Settings({ go }: { go: (p: Page) => void }) {
   const [autostart, setAutostart] = useState(false);
   useEffect(() => void autostartGet().then(setAutostart), []);
   const [theme, setTheme] = useState(loadTheme());
+  const [windowsColour, setWindowsColour] = useState(followsWindows());
+  const [accent, setAccent] = useState<string | null>(null);
+  useEffect(() => void accentColor().then(setAccent), []);
   const [look, setLook] = useState(loadLook());
   const [sound, setSound] = useState(Sound.enabled);
   const [lang, setLang] = useState(language());
@@ -59,17 +63,37 @@ export function Settings({ go }: { go: (p: Page) => void }) {
         </div>
         <p class="hint">{t("Colour")}</p>
         <div class="swatches" role="radiogroup" aria-label={t("Colour")}>
+          <button
+            role="radio"
+            aria-checked={windowsColour}
+            aria-label={t("Windows' colour")}
+            title={t("Windows' colour")}
+            class="swatch windows"
+            style={accent ? { background: accent } : undefined}
+            onClick={async () => {
+              setWindowsColour(true);
+              await followWindows(true);
+              setTheme(loadTheme());
+              Sound.play("tick");
+            }}
+          >
+            {windowsColour ? <Icon name="check" size={18} /> : <Icon name="windows" size={18} />}
+          </button>
           {SEEDS.map((s) => (
             <button
               key={s || "tokkip"}
               role="radio"
-              aria-checked={theme.seed === s}
+              aria-checked={!windowsColour && theme.seed === s}
               aria-label={s ? s : t("Tokkip's colour")}
               class={`swatch ${s ? "" : "auto"}`}
               style={s ? { background: s } : undefined}
-              onClick={() => pickTheme({ ...theme, seed: s })}
+              onClick={() => {
+                setWindowsColour(false);
+                void followWindows(false);
+                pickTheme({ ...theme, seed: s });
+              }}
             >
-              {theme.seed === s && <Icon name="check" size={18} />}
+              {!windowsColour && theme.seed === s && <Icon name="check" size={18} />}
             </button>
           ))}
         </div>

@@ -679,3 +679,5 @@ button { font: inherit; color: inherit; }
 .temp.heat-hot .temp-value b { color: var(--c-error); animation: glow 1.6s var(--ease) infinite; border-radius: 8px; }
 .temps .outcome.warn { margin: 0 16px 16px; }
 .temps .pad { padding: 0 16px 16px; margin: 0; }
+.swatch.windows { color: #fff; background: linear-gradient(135deg, #0078d4, #00b7c3); }
+img, canvas { -webkit-user-drag: none; }
