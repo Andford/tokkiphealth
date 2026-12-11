@@ -3,7 +3,8 @@
 // two things: when to clean every week, and whether to open with Windows.
 
 import { useEffect, useRef, useState } from "preact/hooks";
-import { autostartSet, handover, memoSet, routineSet } from "../core/api";
+import { autostartSet, handover, memoSet, monitorGet, monitorLeave, routineSet } from "../core/api";
+import { SHARED } from "./Remote";
 import type { WelcomeMemo } from "../pages/Technician";
 import { language, N_, t } from "../i18n/i18n";
 import { Icon } from "./Icon";
@@ -25,7 +26,6 @@ const DOES: readonly { icon: IconName; title: string; text: string }[] = [
   { icon: "rocket", title: N_("I keep it fast"), text: N_("I watch what slows it down, and tell you when something's off.") },
   { icon: "shield", title: N_("I look after it"), text: N_("I check the antivirus and Windows' health, and I tell you how it feels.") },
 ];
-const LAST = 4;
 
 export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: string) => void }) {
   const [step, setStep] = useState(0);
@@ -36,6 +36,13 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
   const [hour, setHour] = useState(13);
   const [autostart, setAutostart] = useState(false);
   const engine = useRef<TokkipMotion | null>(null);
+  // When the technician enrolled the PC, the client is told, and can say no.
+  const [remote, setRemote] = useState(false);
+  const [share, setShare] = useState(true);
+  useEffect(() => void monitorGet().then((m) => setRemote(m.on)), []);
+  const steps = ["hello", "does", ...(remote ? ["remote"] : []), "weekly", "start", "done"];
+  const LAST = steps.length - 1;
+  const id = steps[step];
 
   useEffect(() => {
     Sound.play("open");
@@ -52,6 +59,7 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
     await routineSet({ on: weekly, day, hour }).catch(() => {});
     await autostartSet(autostart).catch(() => {});
     await handover(false).catch(() => {});
+    if (remote && !share) await monitorLeave().catch(() => {});
     await memoSet("bienvenida", { ...memo, pending: false, client: name.trim(), done: Date.now() } satisfies WelcomeMemo);
     Sound.play("finish");
     onDone(name.trim());
@@ -76,7 +84,7 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
           />
         </div>
         <div class={`welcome-body ${dir > 0 ? "fwd" : "back"}`} key={step}>
-          {step === 0 && (
+          {id === "hello" && (
             <>
               <h1 class="display">{who ? t("Hi, {name}! I'm Tokkip", { name: who }) : t("Hi! I'm Tokkip")}</h1>
               <p class="lead">{t("From today I look after your computer. Your PC just got its maintenance and it's ready.")}</p>
@@ -86,7 +94,7 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
               </label>
             </>
           )}
-          {step === 1 && (
+          {id === "does" && (
             <>
               <h1 class="display">{t("This is what I do for you")}</h1>
               <ul class="does">
@@ -104,7 +112,21 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
               </ul>
             </>
           )}
-          {step === 2 && (
+          {id === "remote" && (
+            <>
+              <h1 class="display">{t("Your technician looks after it too")}</h1>
+              <p class="lead">{t("LoperStack can see how your PC is from afar, so they can help you before something fails.")}</p>
+              <p class="remote-shares">{SHARED()}</p>
+              <label class="switch-row big">
+                <span>
+                  <b>{t("Share my PC's health with my technician")}</b>
+                  <small>{t("You can change it later in Settings.")}</small>
+                </span>
+                <input type="checkbox" class="switch" checked={share} onChange={() => setShare(!share)} />
+              </label>
+            </>
+          )}
+          {id === "weekly" && (
             <>
               <h1 class="display">{t("Your weekly clean")}</h1>
               <p class="lead">{t("Pick a time when your PC is usually on. I clean on my own, without opening any window.")}</p>
@@ -130,7 +152,7 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
               </div>
             </>
           )}
-          {step === 3 && (
+          {id === "start" && (
             <>
               <h1 class="display">{t("When you turn on your PC")}</h1>
               <p class="lead">{t("I can open when Windows starts, to tell you how your PC feels. Or you open me whenever you want, from Start.")}</p>
@@ -143,7 +165,7 @@ export function Welcome({ memo, onDone }: { memo: WelcomeMemo; onDone: (name: st
               </label>
             </>
           )}
-          {step === LAST && (
+          {id === "done" && (
             <>
               <h1 class="display">{who ? t("All set, {name}!", { name: who }) : t("All set!")}</h1>
               <p class="lead">

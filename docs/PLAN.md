@@ -137,3 +137,20 @@ Cada fase termina con una versión instalable.
 - La temperatura real del procesador pide un controlador del kernel: no se
   instala en PCs de clientes.
 
+
+### Fase 10 — Mantenimiento a distancia (1.4)
+- [x] Con el permiso del cliente, la PC se reporta cada 30 minutos (tarea
+      programada `--reportar`, `tools/monitor.rs`) al panel de LoperStack
+      (`server/`, PHP + SQLite en el hosting): salud, espacio, antivirus,
+      temperaturas, Windows y sus actualizaciones pendientes (una vez al día).
+      Nunca archivos ni lo que la persona hace.
+- [x] Se inscribe desde el modo técnico con el código del cliente; el token de
+      la PC va al Administrador de credenciales de Windows.
+- [x] La bienvenida le dice al cliente qué se comparte y lo deja decir que no;
+      en Preferencias lo puede apagar cuando quiera.
+- [x] Panel: semáforo por PC, historial de 30 días, alertas, los reportes de
+      mantenimiento; correo cuando algo se pone rojo y cuando una PC lleva 2 días
+      sin reportarse (cron cada 15 min). El soporte de Windows se calcula en el
+      servidor, con la misma tabla que `winver.ts`: cambia las dos juntas.
+- [ ] Siguiente: acciones a distancia (limpiar, actualizar) solo si el cliente
+      las acepta; un VPS cuando haya muchas PCs.

@@ -18,6 +18,7 @@ each tool; the plan and its progress are in `docs/PLAN.md`.
 - `src-tauri/src/platform.rs` — what asks Windows (processes, disk, recycle bin, admin). Other systems get quiet stubs, so the logic tests run on Linux.
 - `rules/*.json` — our cleaning rules: paths with `%VARIABLES%` and `*` folders, file patterns, minimum age, admin, the program that keeps them open.
 - `src-tauri/src/health.rs` — the health score and mood; `notice.rs` writes `%APPDATA%\Tokkip\shared\healthy-pc.json` for Tokkip PC (moods and kinds are a contract with it).
+- `server/` — the remote-maintenance panel (PHP + SQLite on the hosting); see its README.
 - `src/pages/` — one page per section; `src/core/api.ts` — the commands (and the example PC shown outside the app).
 - `src/i18n/es.json` — the Spanish for each English key.
 - Copied from Tokkip PC by `npm run sync-tokkip` (don't edit here, change them there): `src/tokkip/*`, `src/core/{theme.ts,tokens.css,layout.ts,fonts.ts}`, `public/sounds/`.
@@ -41,7 +42,7 @@ Credit SD Maid SE in Acknowledgements and README. Build: `cd android && ./gradle
 - Keep the identifier `mx.loperstack.tokkiphealthypc`.
 - Look first, then touch: every tool reviews, lets you choose, then applies. Never delete while scanning. Files in use are skipped and counted, never forced. Links are never followed.
 - Undoable, or say so first (the recycle bin, the shredder).
-- Nothing leaves the PC: no cloud, no telemetry. Network only for what the user asks.
+- Nothing leaves the PC: no cloud, no telemetry. Network only for what the user asks. The one exception is the remote maintenance (`tools/monitor.rs`, panel in `server/`): only when the technician enrolls the PC and the client agrees (welcome, Preferencias), and only what its report lists — never files or what the person does.
 - Use the theme tokens (`--c-*`), never fixed colours.
 - Commits as Andy (`soportemacrobit001@gmail.com`), Conventional Commits.
 

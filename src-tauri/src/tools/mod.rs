@@ -11,6 +11,7 @@ pub mod duplicates;
 pub mod empty;
 pub mod game;
 pub mod menu;
+pub mod monitor;
 pub mod optimize;
 pub mod temps;
 pub mod winupdate;

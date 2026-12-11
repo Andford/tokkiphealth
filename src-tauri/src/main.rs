@@ -7,5 +7,10 @@ fn main() {
         tokkip_healthy_lib::scheduled_clean();
         return;
     }
+    // …and the 30-minute report to the technician's panel, when the PC is enrolled.
+    if std::env::args().any(|a| a == "--reportar") {
+        tokkip_healthy_lib::scheduled_report();
+        return;
+    }
     tokkip_healthy_lib::run();
 }

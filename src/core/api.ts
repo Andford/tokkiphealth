@@ -1375,3 +1375,66 @@ export async function temps(): Promise<Temps> {
 export async function accentColor(): Promise<string | null> {
   return inApp ? invoke<string | null>("accent_color") : "#0078D7";
 }
+
+// ── Mantenimiento a distancia ───────────────────────────────────────────────
+
+export interface Monitor {
+  on: boolean;
+  server: string;
+  client: string;
+  device: number;
+  since: number;
+  lastSent: number;
+  lastOk: number;
+  colour: "" | "green" | "yellow" | "red";
+  updates: number | null;
+  updatesChecked: number;
+}
+const NO_MONITOR: Monitor = { on: false, server: "", client: "", device: 0, since: 0, lastSent: 0, lastOk: 0, colour: "", updates: null, updatesChecked: 0 };
+function demoMonitor(): Monitor {
+  try {
+    return { ...NO_MONITOR, ...JSON.parse(localStorage.getItem("demo.monitor") ?? "{}") };
+  } catch {
+    return NO_MONITOR;
+  }
+}
+function setDemoMonitor(m: Monitor) {
+  try {
+    localStorage.setItem("demo.monitor", JSON.stringify(m));
+  } catch {
+    /* not kept */
+  }
+}
+export async function monitorGet(): Promise<Monitor> {
+  return inApp ? invoke<Monitor>("monitor_get") : demoMonitor();
+}
+/** Errors: "code" (not a code), "404:code" (no client has it), "net:…" (no internet), "schtasks". */
+export async function monitorEnroll(code: string, name: string): Promise<Monitor> {
+  if (!inApp) {
+    await wait(900);
+    if (code.replace(/[^a-z0-9]/gi, "").length !== 8) throw "code";
+    const m: Monitor = { ...NO_MONITOR, on: true, server: "https://tkhlty.loperstack.com", client: "Oficina Ana", device: 1, since: Date.now(), lastSent: Date.now(), lastOk: Date.now(), colour: "yellow", updates: 2, updatesChecked: Date.now() };
+    setDemoMonitor(m);
+    return m;
+  }
+  return invoke<Monitor>("monitor_enroll", { code, name, server: null });
+}
+export async function monitorLeave(): Promise<void> {
+  if (!inApp) return setDemoMonitor(NO_MONITOR);
+  await invoke("monitor_leave");
+}
+export async function monitorSend(): Promise<string> {
+  if (!inApp) {
+    await wait(700);
+    setDemoMonitor({ ...demoMonitor(), lastSent: Date.now(), lastOk: Date.now() });
+    return "green";
+  }
+  return invoke<string>("monitor_send");
+}
+export async function monitorDoc(title: string, html: string): Promise<void> {
+  if (!inApp) {
+    await wait(500);
+    return;
+  }
+  await invoke("monitor_doc", { title, html });
+}

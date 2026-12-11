@@ -681,3 +681,14 @@ button { font: inherit; color: inherit; }
 .temps .pad { padding: 0 16px 16px; margin: 0; }
 .swatch.windows { color: #fff; background: linear-gradient(135deg, #0078d4, #00b7c3); }
 img, canvas { -webkit-user-drag: none; }
+
+/* Mantenimiento a distancia */
+.remote h2 .chip { margin-left: 4px; }
+.chip.bad { background: color-mix(in srgb, var(--c-error) 18%, transparent); color: var(--c-error); }
+.remote-enroll { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.remote-enroll .field { flex: 0 1 240px; margin: 0; }
+.input.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.08em; }
+.remote-error { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--c-error); font-weight: 600; }
+.remote-ask { margin-top: 12px; padding: 14px 18px; border-radius: var(--r-l); background: var(--c-surface-container-high); animation: rise 0.35s var(--ease-spring, ease) both; }
+.remote-ask p { margin: 0; }
+.welcome .remote-shares { margin: 12px 0 0; padding: 14px 18px; border-radius: var(--r-l); background: var(--c-surface-container-high); font-size: 14px; }

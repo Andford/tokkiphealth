@@ -1,7 +1,7 @@
 // Preferencias: look (theme, colour), Tokkip, language, sounds, and about.
 
 import { useEffect, useState } from "preact/hooks";
-import { accentColor, autostartGet, autostartSet } from "../core/api";
+import { accentColor, autostartGet, autostartSet, monitorGet } from "../core/api";
 import type { Page } from "../App";
 import { loadTheme, saveTheme, SEEDS, type ThemeMode } from "../core/theme";
 import { followsWindows, followWindows } from "../core/winaccent";
@@ -10,6 +10,7 @@ import { LANGUAGES, language, N_, setLanguage, t } from "../i18n/i18n";
 import { Sound } from "../core/sound";
 import { Icon } from "../ui/Icon";
 import { OldVersion } from "../ui/OldVersion";
+import { RemoteCard } from "../ui/Remote";
 
 const MODES: readonly { id: ThemeMode; label: string }[] = [
   { id: "system", label: N_("Like Windows") },
@@ -37,6 +38,8 @@ export function Settings({ go }: { go: (p: Page) => void }) {
   const [look, setLook] = useState(loadLook());
   const [sound, setSound] = useState(Sound.enabled);
   const [lang, setLang] = useState(language());
+  const [remote, setRemote] = useState(false);
+  useEffect(() => void monitorGet().then((m) => setRemote(m.on)), []);
 
   const pickTheme = (next: typeof theme) => {
     setTheme(next);
@@ -180,6 +183,8 @@ export function Settings({ go }: { go: (p: Page) => void }) {
         </label>
       </section>
 
+      <RemoteCard />
+
       <section class="card setting">
         <h2>
           <Icon name="engineering" /> {t("Technician mode")}
@@ -200,7 +205,11 @@ export function Settings({ go }: { go: (p: Page) => void }) {
         <p>
           <b>Tokkip Healthy PC</b> {__APP_VERSION__}
         </p>
-        <p>{t("Made by Andy (LoperStack). Everything stays on your PC: no account, no cloud, no telemetry.")}</p>
+        <p>
+          {remote
+            ? t("Made by Andy (LoperStack). No account and no telemetry: only the remote maintenance you agreed to leaves your PC.")
+            : t("Made by Andy (LoperStack). Everything stays on your PC: no account, no cloud, no telemetry.")}
+        </p>
         <p class="hint">{t("Maintenance")}: LoperStack</p>
         <p class="hint">{t("MIT License. Some tools follow Kudu (MIT, Advent Development). Icons: Material Symbols (Apache 2.0). YARA engine: boreal (MIT or Apache 2.0). Fonts: Roboto Flex and Fredoka (SIL OFL).")}</p>
       </section>

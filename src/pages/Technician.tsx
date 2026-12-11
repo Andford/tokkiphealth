@@ -4,7 +4,7 @@
 // Ctrl+Shift+T; the client doesn't see it in the side bar.
 
 import { useEffect, useState } from "preact/hooks";
-import { handover, health, memoSet, pcInfo, pcShutdown, reportSave, windowsVersion } from "../core/api";
+import { handover, health, memoSet, monitorDoc, monitorGet, monitorSend, pcInfo, pcShutdown, reportSave, windowsVersion } from "../core/api";
 import {
   STEPS, loadSession, newSession, nextVisit, reportHtml, runStep, saveSession, snapshot, stamp,
   type Session, type StepId, type Status,
@@ -16,6 +16,7 @@ import type { IconName } from "../ui/icons";
 import { Tokkip } from "../ui/Tokkip";
 import { AdminBanner } from "../ui/AdminBanner";
 import { WindowsBanner } from "../ui/WindowsBanner";
+import { RemoteCard } from "../ui/Remote";
 import { Sound } from "../core/sound";
 
 export interface WelcomeMemo {
@@ -38,6 +39,7 @@ export function Technician({ leave }: { leave: () => void }) {
   const [handing, setHanding] = useState(false);
   const [shutdown, setShutdown] = useState(true);
   const [handed, setHanded] = useState(false);
+  const [inPanel, setInPanel] = useState(false);
 
   useEffect(() => {
     void loadSession().then((x) => setS(x ?? newSession()));
@@ -78,12 +80,20 @@ export function Technician({ leave }: { leave: () => void }) {
     cur = { ...cur, after: await snapshot(), windows: await windowsVersion().catch(() => null), finished: Date.now() };
     update(cur);
     Sound.play("finish");
+    // An enrolled PC tells the panel how it was left.
+    if ((await monitorGet()).on) void monitorSend().catch(() => {});
   };
 
   const saveReport = async () => {
-    const path = await reportSave(reportHtml(s), stamp(s.finished || Date.now()));
+    const html = reportHtml(s);
+    const path = await reportSave(html, stamp(s.finished || Date.now()));
     setReport(path);
     Sound.play("pop");
+    // …and it goes to the panel too, with the PC's history.
+    if ((await monitorGet()).on) {
+      const day = new Date(s.finished || Date.now()).toLocaleDateString(language() === "es" ? "es-MX" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+      await monitorDoc(t("Maintenance of {date}", { date: day }), html).then(() => setInPanel(true)).catch(() => {});
+    }
   };
 
   const handOver = async () => {
@@ -216,6 +226,8 @@ export function Technician({ leave }: { leave: () => void }) {
         </section>
       )}
 
+      {!running && !handing && <RemoteCard technician />}
+
       {finished && !handing && (
         <div class="dock">
           <button class="btn text" onClick={fresh}>
@@ -234,7 +246,10 @@ export function Technician({ leave }: { leave: () => void }) {
       {report && (
         <div class="outcome" role="status">
           <Icon name="check" />
-          <p>{t("Saved in {path}. Print it or save it as PDF from the browser.", { path: report })}</p>
+          <p>
+            {t("Saved in {path}. Print it or save it as PDF from the browser.", { path: report })}
+            {inPanel && <> {t("It's in the panel too.")}</>}
+          </p>
         </div>
       )}
 

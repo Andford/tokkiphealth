@@ -1675,6 +1675,77 @@ pub fn scheduled_clean() {
     }
 }
 
+// ── Mantenimiento a distancia ──────────────────────────────────────────────
+
+fn data_dir_outside_app() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("mx.loperstack.tokkiphealthypc"))
+}
+
+/// Run by Windows' Task Scheduler every 30 minutes (--reportar): no window.
+pub fn scheduled_report() {
+    let Some(data) = data_dir_outside_app() else { return };
+    if tools::monitor::load(&data).on {
+        let _ = tools::monitor::send(&data, false);
+    } else {
+        // Left the monitoring (or the panel removed it): the task goes too.
+        let _ = platform::run_hidden("schtasks.exe", &["/Delete", "/TN", tools::monitor::TASK, "/F"]);
+    }
+}
+
+#[tauri::command]
+fn monitor_get(dirs: tauri::State<Dirs>) -> tools::monitor::Enrollment {
+    tools::monitor::load(&dirs.data)
+}
+
+/// Enrolls this PC with the client's code, starts the 30-minute task and sends the first report.
+#[tauri::command]
+async fn monitor_enroll(dirs: tauri::State<'_, Dirs>, code: String, name: String, server: Option<String>) -> Result<tools::monitor::Enrollment, String> {
+    let data = dirs.data.clone();
+    blocking(move || {
+        let server = server.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| tools::monitor::SERVER.to_string());
+        let mut e = tools::monitor::enroll(&data, &server, &code, &name)?;
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?.display().to_string();
+        let args = tools::monitor::task_args(&exe);
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        if !platform::run_hidden("schtasks.exe", &args).is_some_and(|(ok, _)| ok) && cfg!(windows) {
+            tools::monitor::leave(&data);
+            return Err("schtasks".into());
+        }
+        act(&data, "monitor", "on", 0, 1);
+        if let Ok(colour) = tools::monitor::send(&data, true) {
+            e = tools::monitor::load(&data);
+            e.colour = colour;
+        }
+        Ok(e)
+    })
+    .await?
+}
+
+#[tauri::command]
+async fn monitor_leave(dirs: tauri::State<'_, Dirs>) -> Result<(), String> {
+    let data = dirs.data.clone();
+    blocking(move || {
+        tools::monitor::leave(&data);
+        let _ = platform::run_hidden("schtasks.exe", &["/Delete", "/TN", tools::monitor::TASK, "/F"]);
+        act(&data, "monitor", "off", 0, 1);
+    })
+    .await
+}
+
+/// Sends a report now (after a maintenance, or from the button).
+#[tauri::command]
+async fn monitor_send(dirs: tauri::State<'_, Dirs>) -> Result<String, String> {
+    let data = dirs.data.clone();
+    blocking(move || tools::monitor::send(&data, true)).await?
+}
+
+/// Sends the technician's report to the panel.
+#[tauri::command]
+async fn monitor_doc(dirs: tauri::State<'_, Dirs>, title: String, html: String) -> Result<(), String> {
+    let data = dirs.data.clone();
+    blocking(move || tools::monitor::send_doc(&data, &title, &html)).await?
+}
+
 // ── General ───────────────────────────────────────────────────────────────
 
 /// Opens the app again as administrator and closes this one. False if Windows said no.
@@ -1775,6 +1846,11 @@ pub fn run() {
             traces_clear,
             defender_status,
             defender_run,
+            monitor_get,
+            monitor_enroll,
+            monitor_leave,
+            monitor_send,
+            monitor_doc,
             guard_scan,
             guard_quarantine,
             guard_ignore,
