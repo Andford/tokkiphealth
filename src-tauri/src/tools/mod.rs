@@ -12,6 +12,7 @@ pub mod empty;
 pub mod game;
 pub mod menu;
 pub mod optimize;
+pub mod temps;
 pub mod winupdate;
 pub mod perf;
 pub mod scan;

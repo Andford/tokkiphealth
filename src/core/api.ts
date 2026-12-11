@@ -1343,3 +1343,30 @@ export async function windowsUpdatesInstall(ids: string[]): Promise<{ installed:
 export async function windowsUpdateOpen(): Promise<void> {
   if (inApp) await invoke("windows_update_open");
 }
+
+// ── Temperaturas ───────────────────────────────────────────────────────────
+
+export interface Temp {
+  kind: "cpu" | "disk" | "gpu";
+  name: string;
+  celsius: number;
+  max: number | null;
+}
+export interface Temps {
+  list: Temp[];
+  needsAdmin: boolean;
+}
+export async function temps(): Promise<Temps> {
+  if (!inApp) {
+    const j = () => Math.round((Math.random() - 0.5) * 4);
+    return {
+      list: [
+        { kind: "cpu", name: "zone1", celsius: 61 + j(), max: null },
+        { kind: "gpu", name: "NVIDIA GeForce RTX 3050 Laptop GPU", celsius: 66 + j(), max: null },
+        { kind: "disk", name: "Samsung SSD 980 1TB", celsius: 43 + j(), max: 82 },
+      ],
+      needsAdmin: false,
+    };
+  }
+  return invoke<Temps>("temps");
+}

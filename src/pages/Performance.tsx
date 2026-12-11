@@ -2,6 +2,7 @@
 // game mode, and network fixes.
 
 import { useEffect, useRef, useState } from "preact/hooks";
+import { TempsCard } from "../ui/TempsCard";
 import {
   endProcess, gameConfig, gameConfigSet, gameOff, gameOn, gameStatus, health, networkFix, onGame, perfSample, relaunchAdmin, serviceSet, servicesList,
   type GameConfig, type GameOption, type GameSnapshot, type Sample, type Service, type Verdict,
@@ -162,13 +163,8 @@ function Now() {
           <p class="stat-note">{t("Down {d} · up {u}", { d: rate(s.netDown), u: rate(s.netUp) })}</p>
           <Spark values={hist.current.net} max={1} />
         </article>
-        {s.temperature != null && (
-          <article class={`card meter level-${s.temperature > 90 ? "bad" : s.temperature > 80 ? "warn" : "ok"}`}>
-            <p class="stat-label">{t("Temperature")}</p>
-            <p class="stat-value">{Math.round(s.temperature)}°C</p>
-          </article>
-        )}
       </section>
+      <TempsCard />
       {note && (
         <div class="outcome" role="status">
           <Icon name="info" />

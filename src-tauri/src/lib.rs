@@ -1492,6 +1492,12 @@ fn report_open(path: String) {
     }
 }
 
+/// The temperatures Windows gives (disks, graphics cards, thermal zones).
+#[tauri::command]
+async fn temps() -> tools::temps::Temps {
+    blocking(tools::temps::read).await.unwrap_or_default()
+}
+
 // ── Windows: su versión y sus propias actualizaciones ─────────────────────
 
 #[tauri::command]
@@ -1704,6 +1710,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             pc_info,
             windows_version,
+            temps,
             windows_updates,
             windows_updates_install,
             windows_update_open,

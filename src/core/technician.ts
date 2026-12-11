@@ -6,10 +6,11 @@
 
 import {
   clean, defenderRun, defenderStatus, driversInstall, driversScan, health, memoGet, memoSet, registryFix, registryScan, repairRun,
-  restorePointCreate, scan, startupList, updateRun, updatesList, windowsUpdates, windowsUpdatesInstall,
+  restorePointCreate, scan, startupList, temps, updateRun, updatesList, windowsUpdates, windowsUpdatesInstall,
   type PcInfo, type WinVersion,
 } from "./api";
 import { longDate, support, supportText } from "./winver";
+import { hottest } from "./temps";
 import { apply, autoClean, proposals, review, type Area } from "./optimize";
 import { bytes } from "./format";
 import { language, N_, t, tn } from "../i18n/i18n";
@@ -46,6 +47,8 @@ export interface Snapshot {
   diskTotal: number;
   startupOn: number;
   protectedNow: boolean;
+  /** The hottest reading of each part, when Windows gives it (°C). */
+  heat?: { cpu?: number; gpu?: number; disk?: number };
 }
 
 export interface StepResult {
@@ -81,10 +84,14 @@ export const loadSession = () => memoGet<Session>("tecnico");
 export const saveSession = (s: Session | null) => memoSet("tecnico", s);
 
 export async function snapshot(): Promise<Snapshot> {
-  const [h, startup, d] = await Promise.all([health(), startupList().catch(() => []), defenderStatus().catch(() => null)]);
+  const [h, startup, d, ts] = await Promise.all([
+    health(), startupList().catch(() => []), defenderStatus().catch(() => null), temps().catch(() => null),
+  ]);
+  const top = hottest(ts?.list ?? []);
   return {
     at: Date.now(), score: h.score, diskFree: h.diskFree, diskTotal: h.diskTotal,
     startupOn: startup.filter((s) => s.enabled).length, protectedNow: !!d?.realtime,
+    heat: { cpu: top.cpu?.celsius, gpu: top.gpu?.celsius, disk: top.disk?.celsius },
   };
 }
 
@@ -190,6 +197,14 @@ export function reportHtml(s: Session): string {
           row(t("Free space"), bytes(b.diskFree), bytes(a.diskFree), a.diskFree > b.diskFree),
           row(t("Programs that start with Windows"), String(b.startupOn), String(a.startupOn), a.startupOn < b.startupOn),
           row(t("Antivirus"), b.protectedNow ? t("On") : t("Off"), a.protectedNow ? t("On") : t("Off"), a.protectedNow && !b.protectedNow),
+          ...(["cpu", "gpu", "disk"] as const)
+            .filter((k) => b.heat?.[k] != null && a.heat?.[k] != null)
+            .map((k) =>
+              row(
+                { cpu: t("Processor temperature"), gpu: t("Graphics card temperature"), disk: t("Disk temperature") }[k],
+                `${Math.round(b.heat![k]!)} °C`, `${Math.round(a.heat![k]!)} °C`, a.heat![k]! < b.heat![k]! - 1,
+              ),
+            ),
         ].join("")
       : "";
   const steps = STEPS.filter((x) => s.results[x.id])

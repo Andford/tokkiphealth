@@ -127,3 +127,13 @@ Cada fase termina con una versión instalable.
 - Cada 3 meses: revisar la tabla de winver.ts, la lista de programas pesados
   de optimize.ts y las reglas de limpieza.
 
+### Fase 9 — Temperaturas (1.3)
+- [x] Rendimiento muestra las temperaturas que Windows da sin un controlador
+      nuestro (`tools/temps.rs`): discos (SMART, como administrador), tarjetas
+      de video (lo que el driver le dice a Windows, como el Administrador de
+      tareas) y la zona térmica ACPI como aproximación del procesador.
+- [x] Inicio avisa solo cuando algo está caliente; el reporte del modo técnico
+      trae las temperaturas del antes y después.
+- La temperatura real del procesador pide un controlador del kernel: no se
+  instala en PCs de clientes.
+

@@ -655,3 +655,27 @@ button { font: inherit; color: inherit; }
 .welcome-tokkip { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c-primary) 22%, var(--c-primary-container)), var(--c-primary-container) 70%); }
 .dock .dock-count { flex: 1; margin: 0; font-weight: 600; text-align: right; color: var(--c-on-surface-variant); }
 .handover .switch-row { align-self: stretch; max-width: none; gap: 16px; margin-top: 8px; }
+
+/* ── Temperaturas ───────────────────────────────────────────────────────── */
+
+.temps .section-title { display: flex; align-items: center; gap: 8px; }
+.temp-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.temp {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px;
+  background: var(--c-surface-container-high); animation: rise 480ms var(--spring-soft) both;
+}
+.temp .stat-icon { margin: 0; flex: none; }
+.temp-text { flex: 1; min-width: 0; }
+.temp-text .stat-label { margin: 0; }
+.temp-name { margin: 0; font-size: 13px; color: var(--c-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.temp-bar { height: 6px; border-radius: 3px; margin-top: 8px; background: color-mix(in srgb, var(--c-on-surface) 10%, transparent); overflow: hidden; }
+.temp-bar span { display: block; height: 100%; border-radius: 3px; background: var(--c-primary); transition: width 900ms var(--spring-soft), background 300ms var(--ease); }
+.temp-value { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.temp-value b { font: 700 26px/1 var(--display); font-variant-numeric: tabular-nums; }
+.temp.heat-warm .temp-bar span { background: var(--c-warn); }
+.temp.heat-warm .temp-value b { color: var(--c-warn); }
+.temp.heat-hot { background: color-mix(in srgb, var(--c-error) 12%, var(--c-surface-container-high)); }
+.temp.heat-hot .temp-bar span { background: var(--c-error); }
+.temp.heat-hot .temp-value b { color: var(--c-error); animation: glow 1.6s var(--ease) infinite; border-radius: 8px; }
+.temps .outcome.warn { margin: 0 16px 16px; }
+.temps .pad { padding: 0 16px 16px; margin: 0; }
