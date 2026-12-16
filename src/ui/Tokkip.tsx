@@ -72,7 +72,8 @@ export function Tokkip({ size, state, dancing = false, onReady, label, shape = t
       const w = c.clientWidth;
       const h = w * ASPECT;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (c.width !== Math.round(w * dpr)) {
+      // Both sides: a new canvas is 300×150, which at 200% already matches a 150px wide Tokkip.
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
         c.width = Math.round(w * dpr);
         c.height = Math.round(h * dpr);
       }
