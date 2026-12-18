@@ -2,7 +2,8 @@ name: Tokkip Healthy PC
 
 # Checks and builds the app on every push: types, tests (page and Rust), then
 # the Windows installer and the portable .exe as artifacts for a few days.
-# Nothing is published from here yet.
+# A new version (src-tauri/tauri.conf.json) is published on main as the
+# release pc-v<version>, which the app's updater and tokkip.loperstack.com read.
 
 on:
   push:
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # publishes the release when the version changes
 
 jobs:
   build:
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0   # the tags: what was already published
 
       - uses: actions/setup-node@v4
         with:
@@ -84,3 +86,10 @@ jobs:
           name: Tokkip-Healthy-PC-portable
           path: release/Tokkip Healthy PC.exe
           retention-days: 5
+
+      - name: Publish the release (new version only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/release.sh pc-v "${{ steps.build.outputs.version }}" "Tokkip Healthy PC ${{ steps.build.outputs.version }}" "src src-tauri rules" "release/Tokkip-Healthy-PC-${{ steps.build.outputs.version }}-setup.exe"
