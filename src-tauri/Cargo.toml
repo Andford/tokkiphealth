@@ -2,7 +2,7 @@
 name = "tokkip-healthy"
 description = "Tokkip Healthy PC: limpia, cuida y optimiza tu PC con Tokkip"
 authors = ["Andy (LoperStack)"]
-version = "1.4.1"
+version = "1.5.0"
 edition = "2021"
 license = "MIT"
 
@@ -24,6 +24,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 walkdir = "2"
 sysinfo = { version = "0.33", default-features = false, features = ["disk", "system", "network", "component"] }
+sha2 = "0.10"
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
 boreal = { version = "1.4", default-features = false, features = ["object", "hash", "authenticode"] }
 

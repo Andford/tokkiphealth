@@ -1438,3 +1438,55 @@ export async function monitorDoc(title: string, html: string): Promise<void> {
   }
   await invoke("monitor_doc", { title, html });
 }
+
+// ── Its own updates ─────────────────────────────────────────────────────────
+
+export interface AppUpdate {
+  version: string;
+  notes: string[];
+  date: string;
+  page: string;
+  url: string;
+  name: string;
+  size: number;
+  sha256: string | null;
+}
+/** null: this is the newest. Throws "net:…" without internet. */
+export async function appUpdateCheck(): Promise<AppUpdate | null> {
+  if (!inApp) {
+    await wait(800);
+    return {
+      version: "1.5.0",
+      notes: ["Las apps se actualizan solas", "Tokkip se ve completo con la pantalla al 200%", "Mantenimiento a distancia"],
+      date: new Date().toISOString(),
+      page: "https://github.com/Andford/tokkiphealth/releases",
+      url: "",
+      name: "Tokkip-Healthy-PC-1.5.0-setup.exe",
+      size: 4_100_000,
+      sha256: null,
+    };
+  }
+  return invoke<AppUpdate | null>("app_update_check");
+}
+/** Downloads, checks and installs; the app closes and opens again by itself. */
+export async function appUpdateInstall(update: AppUpdate, progress: (p: number) => void): Promise<void> {
+  if (!inApp) {
+    for (let p = 0; p <= 1; p += 0.1) {
+      progress(p);
+      await wait(180);
+    }
+    return;
+  }
+  const { listen } = await import("@tauri-apps/api/event");
+  const off = await listen<number>("update-progress", (e) => progress(e.payload));
+  try {
+    await invoke("app_update_install", { update });
+  } finally {
+    off();
+  }
+}
+export async function appVersion(): Promise<string> {
+  if (!inApp) return "1.4.1";
+  const { getVersion } = await import("@tauri-apps/api/app");
+  return getVersion();
+}

@@ -4018,13 +4018,14 @@ dependencies = [
 
 [[package]]
 name = "tokkip-healthy"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "blake3",
  "boreal",
  "same-file",
  "serde",
  "serde_json",
+ "sha2",
  "sysinfo",
  "tauri",
  "tauri-build",

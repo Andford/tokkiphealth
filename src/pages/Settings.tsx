@@ -11,6 +11,7 @@ import { Sound } from "../core/sound";
 import { Icon } from "../ui/Icon";
 import { OldVersion } from "../ui/OldVersion";
 import { RemoteCard } from "../ui/Remote";
+import { UpdateCard } from "../ui/Update";
 
 const MODES: readonly { id: ThemeMode; label: string }[] = [
   { id: "system", label: N_("Like Windows") },
@@ -182,6 +183,8 @@ export function Settings({ go }: { go: (p: Page) => void }) {
           />
         </label>
       </section>
+
+      <UpdateCard />
 
       <RemoteCard />
 

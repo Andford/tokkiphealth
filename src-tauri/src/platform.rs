@@ -134,6 +134,20 @@ pub fn powershell(_script: &str) -> Option<String> {
 }
 
 /// Runs a program without a console window: (exited fine, what it printed).
+/// Starts a program without a window and without waiting for it (it outlives the app).
+#[cfg(windows)]
+pub fn spawn_hidden(program: &str, args: &[&str]) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const DETACHED_PROCESS: u32 = 0x0000_0008;
+    std::process::Command::new(program).args(args).creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+pub fn spawn_hidden(_program: &str, _args: &[&str]) -> Result<(), String> {
+    Err("windows".into())
+}
+
 #[cfg(windows)]
 pub fn run_hidden(program: &str, args: &[&str]) -> Option<(bool, String)> {
     use std::os::windows::process::CommandExt;

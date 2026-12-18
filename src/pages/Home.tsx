@@ -21,6 +21,7 @@ import type { TokkipMotion } from "../tokkip/motion";
 import type { WelcomeMemo } from "./Technician";
 import { WindowsBanner } from "../ui/WindowsBanner";
 import { HeatBanner } from "../ui/TempsCard";
+import { UpdateBanner } from "../ui/Update";
 
 let greeted = false;
 
@@ -67,6 +68,7 @@ export function Home({ go }: { go: (p: Page) => void }) {
       </section>
 
       <OldVersion />
+      <UpdateBanner />
       <WindowsBanner />
       <HeatBanner go={() => go("speed")} />
 

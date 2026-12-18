@@ -990,5 +990,18 @@
   "Enroll this PC": "Inscribir esta PC",
   "Your technician looks after it too": "Tu técnico también la cuida",
   "LoperStack can see how your PC is from afar, so they can help you before something fails.": "LoperStack puede ver cómo está tu PC a distancia, para ayudarte antes de que algo falle.",
-  "Share my PC's health with my technician": "Compartir la salud de mi PC con mi técnico"
+  "Share my PC's health with my technician": "Compartir la salud de mi PC con mi técnico",
+  "I couldn't reach GitHub. Is there internet?": "No pude llegar a GitHub. ¿Hay internet?",
+  "The download arrived incomplete, so I didn't install it. Try again.": "La descarga llegó incompleta, así que no la instalé. Inténtalo otra vez.",
+  "Installing… Healthy PC will close and open again by itself.": "Instalando… la app se va a cerrar y volver a abrir sola.",
+  "Downloading {pct}%…": "Descargando {pct}%…",
+  "Update to {version}": "Actualizar a la {version}",
+  "There's a new Healthy PC: {version}": "Hay un Healthy PC nuevo: la {version}",
+  "See what's new": "Ver qué trae",
+  "Later": "Después",
+  "You have the newest version.": "Ya tienes la versión más nueva.",
+  "You have version {version}.": "Tienes la versión {version}.",
+  "Tell me when there's a new version": "Avisarme cuando haya versión nueva",
+  "Version {version} is ready": "La versión {version} está lista",
+  "Look for updates": "Buscar actualizaciones"
 }

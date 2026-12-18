@@ -17,6 +17,7 @@ import { Technician, type WelcomeMemo } from "./pages/Technician";
 import { Welcome } from "./ui/Welcome";
 import { memoGet } from "./core/api";
 import { Sound } from "./core/sound";
+import { checkSometimes } from "./core/updates";
 
 export type Page = "home" | "optimize" | "clean" | "storage" | "software" | "speed" | "protect" | "care" | "settings" | "tech";
 
@@ -37,6 +38,11 @@ export function App() {
   const [welcome, setWelcome] = useState<WelcomeMemo | null>(null);
   const [fresh, setFresh] = useState(0);
   useEffect(() => onLanguageChange(() => relabel((n) => n + 1)), []);
+  // Its own updates: quietly, once a day, a few seconds after opening.
+  useEffect(() => {
+    const id = window.setTimeout(() => void checkSometimes(), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
   useEffect(() => {
     void memoGet<WelcomeMemo>("bienvenida").then((m) => m?.pending && setWelcome(m));
     // The technician mode isn't in the side bar: Ctrl+Shift+T opens it.

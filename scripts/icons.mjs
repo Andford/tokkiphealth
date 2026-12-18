@@ -76,6 +76,8 @@ const ICONS = {
   chip: "memory-fill",
   windows: "window-fill",
   remote: "monitor_heart-fill",
+  new_releases: "deployed_code_update-fill",
+  system_update: "system_update_alt",
   send: "cloud_sync-fill",
 };
 

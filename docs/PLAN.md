@@ -154,3 +154,9 @@ Cada fase termina con una versión instalable.
       servidor, con la misma tabla que `winver.ts`: cambia las dos juntas.
 - [ ] Siguiente: acciones a distancia (limpiar, actualizar) solo si el cliente
       las acepta; un VPS cuando haya muchas PCs.
+
+### Fase 11 — Se actualiza sola (1.5)
+- [x] Cada versión nueva (tauri.conf.json) se publica en GitHub como `pc-v<versión>` desde el CI.
+- [x] La app pregunta a GitHub una vez al día (si lo dejas prendido), avisa en Inicio con lo que trae,
+      descarga el instalador, revisa su tamaño y su SHA-256, lo instala en silencio y se vuelve a abrir
+      (`src-tauri/src/updater.rs`, el mismo módulo que Tokkip PC y Tokkip Notas).

@@ -12,6 +12,7 @@ mod profile;
 mod rules;
 mod store;
 mod tools;
+mod updater;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -1746,6 +1747,29 @@ async fn monitor_doc(dirs: tauri::State<'_, Dirs>, title: String, html: String) 
     blocking(move || tools::monitor::send_doc(&data, &title, &html)).await?
 }
 
+// ── Its own updates ─────────────────────────────────────────────────────────
+
+/// Is there a newer Healthy PC? None when this is the newest.
+#[tauri::command]
+async fn app_update_check() -> Result<Option<updater::Update>, String> {
+    blocking(updater::check).await?
+}
+
+/// Downloads the new version (progress as "update-progress" 0..1), checks it,
+/// starts its installer silently and quits; the installer opens the app again.
+#[tauri::command]
+async fn app_update_install(app: tauri::AppHandle, update: updater::Update) -> Result<(), String> {
+    let handle = app.clone();
+    let dir = std::env::temp_dir().join("TokkipHealthyPC-actualizacion");
+    let path = blocking(move || updater::download(&update, &dir, |p| {
+        let _ = handle.emit("update-progress", p);
+    }))
+    .await??;
+    updater::install(&path)?;
+    app.exit(0);
+    Ok(())
+}
+
 // ── General ───────────────────────────────────────────────────────────────
 
 /// Opens the app again as administrator and closes this one. False if Windows said no.
@@ -1846,6 +1870,8 @@ pub fn run() {
             traces_clear,
             defender_status,
             defender_run,
+            app_update_check,
+            app_update_install,
             monitor_get,
             monitor_enroll,
             monitor_leave,
